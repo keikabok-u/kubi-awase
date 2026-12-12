@@ -23,6 +23,7 @@
   .ka-input { width: 100%; background: #fbf6ec; color: #2b2b2b; border: none; border-radius: 8px; padding: 11px 12px; font-size: 15px; margin: 4px 0 12px; }
   .ka-panel { background: rgba(251,246,236,.06); border: 1px solid rgba(217,205,181,.25); border-radius: 12px; padding: 12px; margin: 12px 0; }
   .ka-board { background: linear-gradient(160deg,#2a2522,#1d1a18); border: 1px solid #b8902e; border-radius: 14px; padding: 14px 12px; margin: 14px 0; position: relative; overflow: hidden; }
+  .ka-board.sky-H:before, .ka-board.sky-L:before { display: none; }
   .ka-board:before { content: ""; position: absolute; right: -18px; top: -18px; width: 74px; height: 74px; border-radius: 50%; background: #e8d9a8; opacity: .14; }
   .ka-label { font-size: 10.5px; letter-spacing: .14em; color: #b8902e; font-weight: 700; margin-bottom: 6px; }
   .ka-card { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 46px; height: 64px; border-radius: 7px; margin: 3px; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,.4); border: 1.5px solid rgba(0,0,0,.25); position: relative; vertical-align: top; user-select: none; }
@@ -33,7 +34,7 @@
   .ka-card.fox { background: linear-gradient(150deg,#caa64b,#9a7420); color: #241c08; }
   .ka-card.kyubi { background: linear-gradient(150deg,#d8453c,#7c1f18); color: #fff; }
   .ka-card.back { background: repeating-linear-gradient(45deg,#2f3d5c,#2f3d5c 5px,#27334e 5px,#27334e 10px); border-color: #b8902e; color: #b8902e; font-size: 15px; }
-  .ka-card.small { transform: scale(.85); }
+  .ka-card.small { scale: .85; }
   .ka-mark { position: absolute; top: -7px; right: -7px; background: #b8902e; color: #1a1408; border-radius: 9px; font-size: 9.5px; padding: 2px 5px; font-weight: 800; }
   .ka-mark.lose { background: #555; color: #ccc; }
   .ka-mark.cxl { background: #8e2f2a; color: #fff; }
@@ -53,13 +54,46 @@
   @keyframes kaDealIn { from { translate: 110vw 0; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
   /* 開始札:裏から表へひっくり返す */
   .ka-card.flip-in { animation: kaFlipIn .7s ease-in-out both; }
-  .ka-card.flip-in:after { content: "九"; position: absolute; inset: -1.5px; border-radius: 7px; border: 1.5px solid #b8902e;
-    display: flex; align-items: center; justify-content: center; color: #b8902e; font-size: 15px;
-    background: repeating-linear-gradient(45deg,#2f3d5c,#2f3d5c 5px,#27334e 5px,#27334e 10px);
-    transform: scaleX(-1); animation: kaBackHide .7s linear both; animation-delay: inherit; }
+  .ka-card.flip-in:after { animation: kaBackHide .7s linear both; animation-delay: inherit; }
   @keyframes kaFlipIn { from { transform: perspective(500px) rotateY(180deg) scale(1.08); } 50% { transform: perspective(500px) rotateY(90deg) scale(1.15); } to { transform: perspective(500px) rotateY(0deg) scale(1); } }
   @keyframes kaBackHide { 0%, 49.9% { visibility: visible; } 50%, 100% { visibility: hidden; } }
-  @media (prefers-reduced-motion: reduce) { .ka-card.click { transition: none; } .ka-card.deal-in, .ka-card.flip-in, .ka-card.flip-in:after { animation: none; } }
+  /* 月の満ち欠け:場の空と「大/小」表示 */
+  .ka-board.sky-H { background: radial-gradient(420px 240px at 88% -10%, rgba(242,227,176,.24), transparent 70%), linear-gradient(160deg,#302a22,#1d1a18); }
+  .ka-board.sky-L { background: radial-gradient(420px 240px at 88% -10%, rgba(150,170,230,.12), transparent 70%), linear-gradient(160deg,#1f2331,#15161d); }
+  .ka-moon { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+  .ka-moon.full { background: radial-gradient(circle at 40% 38%, #fffbea, #f2e3b0 55%, #cdb36c); box-shadow: 0 0 18px 6px rgba(242,227,176,.45), 0 0 46px 16px rgba(242,227,176,.14); }
+  .ka-moon.cres { background: transparent; box-shadow: inset -11px 5px 0 0 #e8d9a8; rotate: -18deg; filter: drop-shadow(0 0 5px rgba(232,217,168,.55)); }
+  .ka-dirbig.dir-in { animation: kaDirIn .6s ease-out both; }
+  .ka-dirbig.dir-in .ka-moon { animation: kaMoonIn 1s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: inherit; }
+  @keyframes kaDirIn { from { opacity: 0; scale: .92; } to { opacity: 1; scale: 1; } }
+  @keyframes kaMoonIn { from { opacity: 0; transform: scale(.4) rotate(-60deg); } to { opacity: 1; transform: none; } }
+  /* 公開:全員の札を一斉にめくる */
+  .ka-card.rev { animation: kaFlipIn .7s ease-in-out var(--rd) both; }
+  .ka-card.flip-in:after, .ka-card.rev:after { content: "九"; position: absolute; inset: -1.5px; border-radius: 7px; border: 1.5px solid #b8902e;
+    display: flex; align-items: center; justify-content: center; color: #b8902e; font-size: 15px;
+    background: repeating-linear-gradient(45deg,#2f3d5c,#2f3d5c 5px,#27334e 5px,#27334e 10px); transform: scaleX(-1); }
+  .ka-card.rev:after { animation: kaBackHide .7s linear var(--rd) both; }
+  .ka-card.rev .ka-mark { animation: kaStamp .45s cubic-bezier(.3,1.7,.5,1) var(--fd) both; }
+  @keyframes kaStamp { from { transform: scale(2.6) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* 勝ち・負け・相殺の見た目(公開後はこのまま残る) */
+  .ka-card.m-win, .ka-card.m-kyubi { box-shadow: 0 0 0 2px #e8d9a8, 0 0 16px 4px rgba(232,200,110,.7); }
+  .ka-card.m-lose, .ka-card.m-out { filter: grayscale(.75) brightness(.7); }
+  .ka-card.m-cxl { filter: grayscale(.6) brightness(.6) sepia(.35); }
+  .ka-card.rev.m-win, .ka-card.rev.m-kyubi { animation: kaFlipIn .7s ease-in-out var(--rd) both, kaWinPop .9s ease-out var(--fd) both; }
+  .ka-card.rev.m-lose, .ka-card.rev.m-out { animation: kaFlipIn .7s ease-in-out var(--rd) both, kaDim .6s ease var(--fd) both; }
+  .ka-card.rev.m-cxl { animation: kaFlipIn .7s ease-in-out var(--rd) both, kaCxl .6s ease var(--fd) both; }
+  @keyframes kaWinPop { from { translate: 0 0; box-shadow: 0 2px 5px rgba(0,0,0,.4); }
+    35% { translate: 0 -10px; box-shadow: 0 0 0 3px #fff4c8, 0 0 34px 12px rgba(255,220,120,.95); }
+    to { translate: 0 0; box-shadow: 0 0 0 2px #e8d9a8, 0 0 16px 4px rgba(232,200,110,.7); } }
+  @keyframes kaDim { from { filter: none; } to { filter: grayscale(.75) brightness(.7); } }
+  @keyframes kaCxl { 0% { filter: none; translate: 0 0; } 15% { translate: -5px 0; } 30% { translate: 5px 0; } 45% { translate: -3px 0; } 60% { translate: 2px 0; }
+    100% { filter: grayscale(.6) brightness(.6) sepia(.35); translate: 0 0; } }
+  /* 画面全体に重ねる演出用 */
+  .ka-fx { position: fixed; pointer-events: none; z-index: 60; }
+  .ka-banner { left: 0; right: 0; top: 38%; text-align: center; font-size: 46px; font-weight: 900; letter-spacing: .2em; color: #fff4d6;
+    text-shadow: 0 0 18px rgba(255,200,90,.8), 0 3px 0 #7c1f18; }
+  @media (prefers-reduced-motion: reduce) { .ka-card.click { transition: none; } .ka-card.deal-in, .ka-card.flip-in, .ka-card.flip-in:after,
+    .ka-card.rev, .ka-card.rev:after, .ka-card.rev .ka-mark, .ka-dirbig.dir-in, .ka-dirbig.dir-in .ka-moon { animation: none; } }
 </style>
 </head>
 <body>
@@ -80,7 +114,7 @@ var SUIT_BG = ["#F5F0E6","#33312E","#2D5C8F","#B5413A"];
 var SUIT_FG = ["#2B2B2B","#F5F0E6","#F5F0E6","#F5F0E6"];
 var KYUBI = { i:"K0", t:"K" };
 var PEER_PREFIX = "kyubiawase9-";
-var BUILD_DATE = "2026-11-23";   // このファイルの作成日
+var BUILD_DATE = "2026-12-13";   // このファイルの作成日
 
 function isNum(c){ return !!c && c.v !== undefined; }
 function isFox(c){ return !!c && c.t === "F"; }
@@ -390,6 +424,7 @@ function cardHTML(c, opts){
   if(opts.small) cls+=" small";
   if(opts.click) cls+=" click";
   if(opts.sel) cls+=" sel";
+  if(opts.mark) cls+=" m-"+opts.mark;
   var style="";
   if(isNum(c)) style=' style="background:'+SUIT_BG[c.s]+';color:'+SUIT_FG[c.s]+'"';
   var mark="";
@@ -418,7 +453,8 @@ function render(){
   if(!v){ root.innerHTML='<div style="padding:60px;text-align:center">'+(connecting?"接続中…":"待機中…")+'</div>'; return; }
   var head='<div class="ka-head"><div><span class="ka-title ka-serif">九尾あわせ</span>'
     +'<span class="ka-sub" style="margin-left:10px">部屋 '+ROOM+'</span></div>'
-    +'<button class="ka-btn alt sm" data-act="toggleRef">'+(showRef?"閉じる":"早見表")+'</button></div>';
+    +'<div><button class="ka-btn alt sm" data-act="toggleFx" title="アニメーション演出の切り替え">演出 '+(FX?"ON":"OFF")+'</button> '
+    +'<button class="ka-btn alt sm" data-act="toggleRef">'+(showRef?"閉じる":"早見表")+'</button></div></div>';
   var ref = showRef? refHTML : "";
 
   if(v.phase==="lobby"){ root.innerHTML=head+ref+lobbyHTML(v); return; }
@@ -437,6 +473,117 @@ function render(){
 var ANIM = { hand:{}, start:null, at:{}, pickSeq:null, busyUntil:0 };   // at[kind+id] = {t0, dur}
 var DEAL_STEP = 110, DEAL_DUR = 450, FLIP_DUR = 700, TAKE_STEP = 90, TAKE_DUR = 750;
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var FX = true; try{ FX = localStorage.getItem("kubiFx") !== "off"; }catch(e){}
+function fxOn(){ return FX && !REDUCED; }
+var REV_BANNER = 650, REV_FOX = 700, REV_FX = 900, REV_KYUBI = 1900;
+ANIM.revKey = null; ANIM.rev = null;
+function startKey(v){ return v.start ? v.start.i + "/" + (v.paired ? v.paired.i : "") : ""; }
+
+// ---- 演出用の小道具 ----
+function fxEl(cls, css, html){
+  var d = document.createElement("div"); d.className = "ka-fx " + (cls||"");
+  if(css) d.style.cssText += css; if(html) d.innerHTML = html;
+  document.body.appendChild(d); return d;
+}
+function fxAnim(el, frames, opt){
+  var a = el.animate(frames, opt);
+  a.onfinish = a.oncancel = function(){ if(el.parentNode) el.parentNode.removeChild(el); };
+  return a;
+}
+function cardEl(id){ return document.querySelector('#root .ka-card[data-cid="'+id+'"]'); }
+function centerOf(el){ var r = el.getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2, r: r }; }
+function later(ms, fn){ setTimeout(fn, Math.max(0, ms)); }
+
+// 「せーの!」
+function fxBanner(text, dur){
+  var b = fxEl("ka-banner ka-serif", "", text);
+  fxAnim(b, [ { opacity:0, transform:"scale(.6)" }, { opacity:1, transform:"scale(1.05)", offset:.3 },
+              { opacity:1, transform:"scale(1)", offset:.7 }, { opacity:0, transform:"scale(1.25)" } ],
+         { duration: dur, easing:"ease-out" });
+}
+// 相殺:札から狐火が弾け飛ぶ
+function fxFoxfire(el){
+  var c = centerOf(el);
+  for(var i=0;i<12;i++){
+    var ang = Math.PI*2*i/12 + Math.random()*.4, dist = 46 + Math.random()*34, sz = 7 + Math.random()*7;
+    var p = fxEl("", "left:"+(c.x-sz/2)+"px;top:"+(c.y-sz/2)+"px;width:"+sz+"px;height:"+sz+"px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;"
+      + "background:radial-gradient(circle at 50% 60%,#ffffff,#a8d8ff 45%,rgba(80,140,255,0) 75%);");
+    fxAnim(p, [ { transform:"translate(0,0) scale(.4)", opacity:1 },
+                { transform:"translate("+Math.cos(ang)*dist+"px,"+(Math.sin(ang)*dist-18)+"px) scale(1.3)", opacity:0 } ],
+           { duration: 650 + Math.random()*250, easing:"cubic-bezier(.2,.7,.4,1)" });
+  }
+}
+// 勝ち:金色の輪が広がる
+function fxWinRing(el){
+  var c = centerOf(el), sz = Math.max(c.r.width, c.r.height);
+  var ring = fxEl("", "left:"+(c.x-sz/2)+"px;top:"+(c.y-sz/2)+"px;width:"+sz+"px;height:"+sz+"px;border-radius:50%;border:3px solid #f2d68a;box-shadow:0 0 14px #f2d68a;");
+  fxAnim(ring, [ { transform:"scale(.6)", opacity:.9 }, { transform:"scale(2.6)", opacity:0 } ], { duration: 800, easing:"ease-out" });
+}
+// 化け狐:ドロンと煙が出て、化けた数字が浮かぶ
+function fxDoron(el, val){
+  var c = centerOf(el);
+  for(var i=0;i<7;i++){
+    var ang = Math.PI*2*i/7, sz = 26 + Math.random()*14;
+    var p = fxEl("", "left:"+(c.x-sz/2)+"px;top:"+(c.y-sz/2)+"px;width:"+sz+"px;height:"+sz+"px;border-radius:50%;"
+      + "background:radial-gradient(circle,rgba(245,240,230,.95),rgba(200,195,185,.6) 55%,rgba(200,195,185,0) 72%);");
+    fxAnim(p, [ { transform:"translate(0,0) scale(.3)", opacity:.95 },
+                { transform:"translate("+Math.cos(ang)*30+"px,"+(Math.sin(ang)*30-10)+"px) scale(1.5)", opacity:0 } ],
+           { duration: 700, easing:"ease-out" });
+  }
+  var t = fxEl("ka-serif", "left:"+(c.x-40)+"px;top:"+(c.r.top-30)+"px;width:80px;text-align:center;font-size:13px;font-weight:800;color:#e8d9a8;letter-spacing:.1em;", "ドロン");
+  fxAnim(t, [ { opacity:0, transform:"translateY(6px)" }, { opacity:1, transform:"translateY(0)", offset:.3 }, { opacity:0, transform:"translateY(-10px)" } ], { duration: 900 });
+  if(val){
+    var n = fxEl("ka-serif", "left:"+(c.x-30)+"px;top:"+(c.y-30)+"px;width:60px;height:60px;line-height:60px;text-align:center;font-size:40px;font-weight:900;color:#fff4d6;text-shadow:0 0 12px rgba(255,200,90,.9),0 2px 0 #7a5a14;", String(val));
+    fxAnim(n, [ { opacity:0, transform:"scale(.3)" }, { opacity:1, transform:"scale(1.2)", offset:.35 }, { opacity:1, transform:"scale(1)", offset:.7 }, { opacity:0, transform:"scale(1) translateY(-16px)" } ],
+           { duration: 1000, easing:"ease-out" });
+  }
+}
+// 九尾:画面が暗くなり、九本の尾が扇状に広がって画面が揺れる
+function fxKyubi(el){
+  var c = centerOf(el);
+  var dark = fxEl("", "inset:0;background:radial-gradient(circle at "+c.x+"px "+c.y+"px, rgba(60,10,5,.35), rgba(0,0,0,.82) 60%);z-index:58;");
+  fxAnim(dark, [ { opacity:0 }, { opacity:1, offset:.15 }, { opacity:1, offset:.75 }, { opacity:0 } ], { duration: REV_KYUBI });
+  var fan = fxEl("", "left:"+c.x+"px;top:"+c.y+"px;width:0;height:0;z-index:59;");
+  for(var i=0;i<9;i++){
+    var tail = document.createElement("div");
+    tail.style.cssText = "position:absolute;left:-15px;bottom:0;width:30px;height:150px;border-radius:50% 50% 45% 45% / 70% 70% 30% 30%;transform-origin:50% 100%;"
+      + "background:linear-gradient(to top, rgba(255,250,230,.95), #f0b04a 45%, #d8453c 80%, rgba(216,69,60,0));"
+      + "box-shadow:0 0 18px rgba(255,190,90,.6);transform:rotate("+(-80+i*20)+"deg) scaleY(0);";
+    fan.appendChild(tail);
+    tail.animate([ { transform:"rotate("+(-80+i*20)+"deg) scaleY(0)" }, { transform:"rotate("+(-80+i*20)+"deg) scaleY(1.12)", offset:.4 },
+                   { transform:"rotate("+(-80+i*20+(i%2?4:-4))+"deg) scaleY(1)", offset:.8 }, { transform:"rotate("+(-80+i*20)+"deg) scaleY(1)" } ],
+                 { duration: 1100, delay: 120 + Math.abs(i-4)*45, easing:"cubic-bezier(.2,.8,.3,1)", fill:"both" });
+  }
+  fxAnim(fan, [ { opacity:1 }, { opacity:1, offset:.75 }, { opacity:0 } ], { duration: REV_KYUBI });
+  // 札そのものは暗幕の上に出す
+  var g = el.cloneNode(true); g.className = "ka-card kyubi m-kyubi"; g.removeAttribute("data-act"); g.removeAttribute("data-anim");
+  var r = c.r;
+  g.style.cssText += ";position:fixed;margin:0;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;z-index:61;pointer-events:none;";
+  document.body.appendChild(g);
+  fxAnim(g, [ { transform:"scale(1)" }, { transform:"scale(1.5)", offset:.25 }, { transform:"scale(1.35)", offset:.75 }, { transform:"scale(1)", opacity:1 } ],
+         { duration: REV_KYUBI, easing:"ease-out" });
+  var t = fxEl("ka-serif", "left:0;right:0;top:"+Math.min(window.innerHeight-70, r.bottom+40)+"px;text-align:center;font-size:30px;font-weight:900;letter-spacing:.3em;color:#ffe3a0;text-shadow:0 0 16px #d8453c;z-index:61;", "九尾の一撃");
+  fxAnim(t, [ { opacity:0, transform:"scale(.7)" }, { opacity:1, transform:"scale(1)", offset:.3 }, { opacity:1, offset:.75 }, { opacity:0 } ], { duration: REV_KYUBI });
+  var root = document.getElementById("root");
+  root.animate([ { translate:"0 0" }, { translate:"-8px 4px" }, { translate:"7px -5px" }, { translate:"-5px 3px" }, { translate:"4px -2px" }, { translate:"0 0" } ],
+               { duration: 450, delay: 150, easing:"linear" });
+}
+
+// 公開の演出を時刻どおりに仕込む(数値はすべて Date.now() 基準)
+function scheduleReveal(lr){
+  var R = ANIM.rev, now = Date.now();
+  later(R.t0 - now, function(){ fxBanner("せーの!", REV_BANNER + 150); });
+  lr.entries.forEach(function(e){
+    var id = e.c.i;
+    if(isFox(e.c)) later(R.rd + FLIP_DUR - 80 - now, function(){ var el = cardEl(id); if(el) fxDoron(el, e.d); });
+    later(R.fd - now, function(){
+      var el = cardEl(id); if(!el) return;
+      if(e.mark==="kyubi") fxKyubi(el);
+      else if(e.mark==="win") fxWinRing(el);
+      else if(e.mark==="cxl") fxFoxfire(el);
+    });
+  });
+}
 
 // 取り札:描き直す前に、取られた札の位置と見た目を控えておく
 function captureTakenCards(root, v){
@@ -445,14 +592,15 @@ function captureTakenCards(root, v){
   if(ANIM.pickSeq === null){ ANIM.pickSeq = lp ? lp.seq : 0; return out; }
   if(!lp || lp.seq === ANIM.pickSeq) return out;
   ANIM.pickSeq = lp.seq;
-  if(REDUCED) return out;
+  if(!fxOn()) return out;
   lp.ids.forEach(function(id){
     var el = root.querySelector('.ka-card[data-cid="'+id+'"]');
     if(!el) return;
     var r = el.getBoundingClientRect();
     if(!r.width) return;
     var g = el.cloneNode(true);
-    g.className = g.className.replace(/(click|sel|deal-in|flip-in)/g,"");
+    g.className = g.className.replace(/\b(click|sel|deal-in|flip-in|rev|dir-in)\b/g,"");
+    g.style.scale = "1"; g.style.translate = "none"; g.style.filter = "none";
     g.removeAttribute("data-act"); g.removeAttribute("data-anim"); g.style.animation = "none";
     out.push({ el:g, rect:r });
   });
@@ -483,24 +631,49 @@ function applyCardAnims(root, v){
   // 手札:前回の手札に無かった札=新しく配られた札
   var hand = v.myHand||[], prev = ANIM.hand, fresh = [], cur = {};
   hand.forEach(function(c){ cur[c.i]=1; if(!prev[c.i]) fresh.push(c.i); });
-  var base = Math.max(now, ANIM.busyUntil);   // 取り札が流れ終わってから
+  // 公開:前ラウンドの結果が新しくなったら、全員の札を一斉にめくる
+  var lr = v.lastRound, rk = lr ? lr.label : "";
+  if(ANIM.revKey === null) ANIM.revKey = rk;          // 入室直後は演出しない
+  else if(rk !== ANIM.revKey){
+    ANIM.revKey = rk;
+    var hasFox = lr.entries.some(function(e){ return isFox(e.c); });
+    var r0 = Math.max(now, ANIM.busyUntil);
+    var R = { t0: r0, rd: r0 + REV_BANNER };
+    R.fd = R.rd + FLIP_DUR + (hasFox ? REV_FOX : 150);
+    R.end = R.fd + (lr.kyubi ? REV_KYUBI : REV_FX);
+    ANIM.rev = R;
+    if(fxOn()){ ANIM.busyUntil = R.end; scheduleReveal(lr); }
+  }
+  var base = Math.max(now, ANIM.busyUntil);   // 取り札・公開の演出が終わってから
   fresh.forEach(function(id,k){ ANIM.at["deal"+id] = { t0: base + k*DEAL_STEP, dur: DEAL_DUR }; });
   ANIM.hand = cur;
   var dealEnd = fresh.length ? base + (fresh.length-1)*DEAL_STEP + DEAL_DUR : 0;
   // 開始札:前回と違う札になったらめくる(配札中なら配り終えてから)
-  var sKey = v.start ? v.start.i + "/" + (v.paired ? v.paired.i : "") : null;
+  var sKey = v.start ? startKey(v) : null;
   if(sKey && sKey !== ANIM.start){
     var t0 = Math.max(now, dealEnd, ANIM.busyUntil);
     ANIM.at["flip"+v.start.i] = { t0: t0, dur: FLIP_DUR };
     if(v.paired) ANIM.at["flip"+v.paired.i] = { t0: t0 + FLIP_DUR*0.6, dur: FLIP_DUR };
+    // めくり終わってから「大/小」と月を出す
+    ANIM.at["dir"+sKey] = { t0: t0 + (v.paired ? FLIP_DUR*1.6 : FLIP_DUR) - 150, dur: 1000 };
   }
   ANIM.start = sKey;
+  if(!fxOn()) return;
+  var R2 = ANIM.rev;
+  if(R2 && now < R2.end){
+    root.querySelectorAll('[data-anim="rev"]').forEach(function(el){
+      el.style.setProperty("--rd", (R2.rd - now) + "ms");
+      el.style.setProperty("--fd", (R2.fd - now) + "ms");
+      el.classList.add("rev");
+    });
+  }
   root.querySelectorAll("[data-anim]").forEach(function(el){
-    var kind = el.getAttribute("data-anim"), a = ANIM.at[kind + el.getAttribute("data-cid")];
+    var kind = el.getAttribute("data-anim"); if(kind==="rev") return;
+    var a = ANIM.at[kind + el.getAttribute("data-cid")];
     if(!a) return;
     if(now >= a.t0 + a.dur){ delete ANIM.at[kind + el.getAttribute("data-cid")]; return; }
     el.style.animationDelay = (a.t0 - now) + "ms";
-    el.classList.add(kind==="deal" ? "deal-in" : "flip-in");
+    el.classList.add(kind==="deal" ? "deal-in" : kind==="dir" ? "dir-in" : "flip-in");
   });
 }
 
@@ -542,8 +715,8 @@ function lobbyHTML(v){
     +'<div class="ka-foot">全68枚(数札64+化け狐3+九尾1)。手札 3人:7枚 ／ 4人:6枚 ／ 5人:5枚。3局で夜明け。</div>';
 }
 
-function dirBigHTML(dir){
-  return '<div class="ka-dirbig"><b>'+(dir==="H"?"大":"小")+'</b><span>'+(dir==="H"?"満ちた月<br>大きい数ほど強い":"欠けた月<br>小さい数ほど強い")+'</span></div>';
+function dirBigHTML(dir, key){
+  return '<div class="ka-dirbig" data-anim="dir" data-cid="'+esc(key||"")+'"><div class="ka-moon '+(dir==="H"?"full":"cres")+'"></div><b>'+(dir==="H"?"大":"小")+'</b><span>'+(dir==="H"?"満ちた月<br>大きい数ほど強い":"欠けた月<br>小さい数ほど強い")+'</span></div>';
 }
 
 function gameHTML(v){
@@ -555,8 +728,8 @@ function gameHTML(v){
   var carry = v.carry||[];
   var carryC = carry.length? ('<div style="margin-left:6px"><div class="ka-sub">持ち越し('+carry.length+'枚)</div><div class="ka-row">'
      +carry.map(function(c){ return cardHTML(c,{small:true}); }).join("")+'</div></div>') : "";
-  var board='<div class="ka-board"><div class="ka-label">場</div>'
-    +(v.dir && (v.phase==="play"||v.phase==="pick") ? dirBigHTML(v.dir) : "")
+  var board='<div class="ka-board'+(v.dir?' sky-'+v.dir:'')+'"><div class="ka-label">場</div>'
+    +(v.dir && (v.phase==="play"||v.phase==="pick") ? dirBigHTML(v.dir, startKey(v)) : "")
     +'<div style="display:flex;gap:16px;align-items:flex-start">'
     +'<div><div class="ka-sub">開始札'+(v.paired?"+特殊":"")+'</div>'+startC+pairedC+'</div>'+carryC
     +'<div style="margin-left:auto;text-align:right"><div class="ka-sub">山:'+v.deck.length+'枚</div><div class="ka-sub">捨て:'+v.discard.length+'枚</div></div>'
@@ -579,7 +752,7 @@ function gameHTML(v){
 
   var lr=v.lastRound, mid="";
   if(lr && v.phase==="play"){
-    var ents=lr.entries.map(function(e){ return '<div style="text-align:center">'+cardHTML(e.c,{d:e.d,mark:e.mark,small:true})+'<div class="ka-pname">'+esc(e.name)+'</div></div>'; }).join("");
+    var ents=lr.entries.map(function(e){ return '<div style="text-align:center">'+cardHTML(e.c,{d:e.d,mark:e.mark,small:true,anim:"rev"})+'<div class="ka-pname">'+esc(e.name)+'</div></div>'; }).join("");
     mid='<div class="ka-panel"><div class="ka-label">前ラウンドの結果('+lr.label+'・'+(lr.dir==="H"?"大":"小")+')'
       +(lr.kind==="none"?' ── 勝者なし(開始札は持ち越し)':(' ── 勝者:'+esc(lr.winner)))+'</div>'
       +'<div class="ka-row">'+ents+'</div></div>';
@@ -611,7 +784,7 @@ function gameHTML(v){
   else if(v.phase==="pick" && lr){
     var ents2=lr.entries.map(function(e){
       var clickable = (v.pickFor===v.you && !isKyubi(e.c));
-      return '<div style="text-align:center">'+cardHTML(e.c,{d:e.d,mark:e.mark,click:clickable,action:clickable?"pick":"",id:e.c.i})+'<div class="ka-pname">'+esc(e.name)+'</div></div>';
+      return '<div style="text-align:center">'+cardHTML(e.c,{d:e.d,mark:e.mark,click:clickable,action:clickable?"pick":"",id:e.c.i,anim:"rev"})+'<div class="ka-pname">'+esc(e.name)+'</div></div>';
     }).join("");
     var note;
     if(v.pickFor===v.you){
@@ -710,6 +883,7 @@ document.addEventListener("click", function(ev){
     MODE="client"; SCREEN="game"; startClient(code); return;
   }
   if(act==="toggleRef"){ showRef=!showRef; render(); return; }
+  if(act==="toggleFx"){ FX=!FX; try{ localStorage.setItem("kubiFx", FX?"on":"off"); }catch(e){} render(); return; }
   if(act==="toggleKura"){ showKura=!showKura; render(); return; }
   if(act==="start"){ doAction({type:"start"}); return; }
   if(act==="selHand"){ sel=id; render(); return; }
